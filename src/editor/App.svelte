@@ -281,7 +281,7 @@
         {/if}
         <div class="offline" role="status">
           {#if offline === 'Offline ready'}<span class="dot"></span>{:else}<WifiOff size={15} />{/if}
-          {offline}
+          <span>{offline}</span>
           {#if !w.error}<span class="mobile-save">· Saved locally</span>{/if}
           <button class="icon" aria-label="Help" onclick={() => panels.open('help')}><CircleHelp /></button>
         </div>

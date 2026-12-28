@@ -10,13 +10,14 @@ export const options = process.env.CHROMIUM
     ? {}
     : { executablePath: '/usr/bin/chromium' }
 
-export async function serve(root = 'dist') {
+export async function serve(root = 'dist', serveEditorPage) {
   const prefix = '/quest-driven-development/'
   const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.woff2': 'font/woff2' }
   const server = createServer((req, res) => {
     try {
       if (!req.url.startsWith(prefix) || req.url.includes('..')) throw Error()
       const name = req.url.slice(prefix.length).split('?')[0]
+      if (serveEditorPage && (name === 'tools/' || name === 'tools/index.html')) return serveEditorPage(req, res)
       const bytes = readFileSync(join(root, name))
       res.writeHead(200, { 'Content-Type': types[extname(name)] ?? 'application/octet-stream' })
       res.end(bytes)

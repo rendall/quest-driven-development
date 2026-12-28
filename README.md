@@ -52,6 +52,8 @@ Open [the production preview](http://localhost:4173/quest-driven-development/too
 
 Wait for **Offline ready** in the production editor before disconnecting. The worker checks that the page, scripts, stylesheet and bundled fonts are cached. Reopen the same URL with the same browser profile. **Saved locally** means the browser accepted the current library write. It does not guarantee permanent storage. Private browsing, clearing site data or storage eviction can remove work.
 
+When you open the editor online, it requests fresh HTML so changes from the host appear on the next visit. If you're offline, the request fails or it takes longer than four seconds, the editor uses its saved page. After a service worker update, close all editor tabs and reopen the editor to activate it. There's no need to clear site data.
+
 Export **Full backup** for each quest you care about. If a save fails, download the unsaved backup before closing the page. Free space or re-enable storage and retry. If another tab changed the library, keep the backup, reload and import it as a new project. A damaged library is left untouched. Restore a backup in a fresh profile to avoid overwriting it. Open **Projects → Trash** to restore a deleted project. Erasing from Trash is permanent.
 
 ### Files and integrations
@@ -85,7 +87,7 @@ npm run test:browser
 
 Browser tests use Playwright with its installed Chromium or the system `/usr/bin/chromium`. Set `CHROMIUM` to an alternative Chromium executable. If needed, use `npx playwright install chromium`. Tests start temporary loopback servers, produce files in `test-results/` and include an offline restart. [CI](.github/workflows/check.yml) runs the same commands with the hosted runner’s Chrome. See the [review notes](review/README.md) for evidence and design decisions.
 
-The build emits `dist/tools/index.html`, `sw.js`, license notices and hashed `assets/`. Mount `dist/` under `/quest-driven-development/` on HTTPS or localhost. Preserve filenames, serve JavaScript with a JavaScript MIME type and allow the worker to update. The service worker only handles the editor and its listed assets. Close all editor tabs and reopen for a newly installed worker to activate. Opening HTML as a local file will not work.
+The build emits `dist/tools/index.html`, `sw.js`, license notices and hashed `assets/`. Mount `dist/` under `/quest-driven-development/` on HTTPS or localhost. Preserve filenames, serve JavaScript with a JavaScript MIME type and allow the worker to update. The service worker only handles the editor and its listed assets. It reuses cached assets and refreshes the offline page only when the HTML references the same scripts and styles. Opening HTML as a local file will not work.
 
 The original editor in `docs/` and its source under `src/docs/` remain reference material from `15400a0`. The new build uses `src/editor/`, imports the original JSON as data and leaves the published site untouched. The old webpack configuration and XState v4 sketch are historical. The working v5 consumer is `scripts/quest.mjs`.
 

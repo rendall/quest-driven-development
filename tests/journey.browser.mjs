@@ -247,6 +247,55 @@ test('published example, all relationships, legacy compatibility, actor replay a
   assert.deepEqual(errors, [])
 })
 
+test('online navigation refreshes the offline page without losing a saved story', async (t) => {
+  const html = readFileSync('dist/tools/index.html', 'utf8')
+  // Simulate a host adding and then removing a badge without changing the app build.
+  let body = html.replace('</body>', '<aside id="badge">Hosted here</aside></body>')
+  let status = 200
+  const requests = []
+  const server = await serve('dist', (req, res) => {
+    requests.push(req.url)
+    res.writeHead(status, { 'Content-Type': 'text/html', 'Cache-Control': 'max-age=3600' })
+    res.end(body)
+  })
+  t.after(() => server.close())
+  const dir = mkdtempSync(join(output, 'profile-'))
+  let context = await chromium.launchPersistentContext(dir, options)
+  t.after(() => context.close())
+  let page = context.pages()[0]
+  const directory = new URL('./', server.url).href
+  async function visit(url, badges = 0) {
+    const response = await page.goto(url)
+    assert.equal(response.status(), 200)
+    await page.getByText('Offline ready', { exact: true }).waitFor()
+    assert.equal(await page.locator('#badge').count(), badges)
+  }
+
+  await visit(directory, 1)
+  await page.locator('#scene-name').fill('Before the storm')
+  body = html
+  requests.length = 0
+  await visit(server.url)
+  await visit(directory + '?reopen')
+  assert.deepEqual(requests, [new URL(server.url).pathname, new URL(directory).pathname + '?reopen'])
+
+  status = 503
+  body = 'Temporarily unavailable'
+  await visit(server.url)
+
+  // The next build's HTML should not replace the only copy that works offline.
+  status = 200
+  body = html.replace(/index-[\w-]+\.js/, 'index-next.js')
+  await page.goto(server.url)
+  assert.equal(await page.locator('script[src$="index-next.js"]').count(), 1)
+  await context.close()
+  await server.close()
+  context = await chromium.launchPersistentContext(dir, { ...options, offline: true })
+  page = context.pages()[0]
+  await visit(directory)
+  assert.equal(await sceneName(page), 'Before the storm')
+})
+
 test('persistent Chromium relaunch after server shutdown, offline edit, play, export and import', async (t) => {
   const dir = mkdtempSync(join(output, 'profile-'))
   const server = await serve()

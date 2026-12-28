@@ -132,6 +132,14 @@ async function verifyOldEditor(browser, file, expected) {
       values,
       expected.states.map((s) => ({ name: s.name, actions: s.transitions ?? [] }))
     )
+    await click(p, 'center')
+    await p
+      .locator('.state')
+      .nth(2)
+      .evaluate((s) => s.scrollIntoView({ block: 'center' }))
+    await p.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    )
     await shot(p, 'original-import')
   } finally {
     await p.close()
@@ -385,7 +393,7 @@ test('write a second quest, connect, edit, reorder, change start, delete and und
   await click(p, 'Remove action')
   await click(p, 'Scene options')
   await click(p, 'Set as start')
-  const legacy = await json(p, /Legacy JSON/, 'harbor.json')
+  const legacy = await json(p, /Legacy JSON/, 'changed-start.json')
   assert.equal(legacy.states[0].name, 'Bell?')
   assert.equal(legacy.title, title)
   assert.equal(legacy.description, 'A bell rings under the sea.')
@@ -404,6 +412,8 @@ test('write a second quest, connect, edit, reorder, change start, delete and und
   assert.equal(await p.locator('[data-node]').count(), 2)
   await click(p, 'Undo')
   await click(p, 'Undo')
+  const harbor = await json(p, /Legacy JSON/, 'harbor.json')
+  assert.equal(harbor.states[0].name, 'Pier. #1')
   await click(p, 'Playtest')
   assert.equal(await current(p), 'Pier. #1')
   await p.locator('.choice').nth(1).click()

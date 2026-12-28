@@ -1,0 +1,40 @@
+{
+  "title": "Harbor — 霧、港",
+  "description": "A bell rings under the sea.",
+  "states": [
+    {
+      "id": "b60c39fb-579b-4e51-9a5f-4c4972538ad5",
+      "name": "Pier. #1",
+      "summary": "Tide turning",
+      "description": "You hear a bell beneath the keel.\n“Ready?”",
+      "transitions": [
+        [
+          "Dive…",
+          "Bell?"
+        ],
+        [
+          "Dive…",
+          "Dawn!"
+        ]
+      ]
+    },
+    {
+      "id": "d8ee130b-e3e5-4f55-a2fa-462752d1e7ac",
+      "name": "Bell?",
+      "summary": "",
+      "description": "",
+      "transitions": [
+        [
+          "Surface",
+          "Dawn!"
+        ]
+      ]
+    },
+    {
+      "id": "d45491cc-a3b7-4dc0-9715-e50adcb88829",
+      "name": "Dawn!",
+      "summary": "",
+      "description": ""
+    }
+  ]
+}

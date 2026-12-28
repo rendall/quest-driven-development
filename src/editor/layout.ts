@@ -10,22 +10,40 @@ export const gapY = 148
 export function arrange(story: Story) {
   const nodes = new Map(story.scenes.map(s => [s.id, s]))
   const pending = new Set([story.start, ...nodes.keys()])
-  let row = 0
+  const rows: string[][] = []
+  const depth = new Map<string, number>()
   while (pending.size) {
     let ids = [pending.values().next().value!]
     pending.delete(ids[0])
     while (ids.length) {
       const next: string[] = []
-      ids.forEach((id, i) => {
+      ids.forEach(id => {
         const s = nodes.get(id)!
-        s.x = (i - (ids.length - 1) / 2) * gapX
-        s.y = row * gapY
+        depth.set(id, rows.length)
         for (const { to } of s.actions) if (to && pending.delete(to)) next.push(to)
       })
-      row++
+      rows.push(ids)
       ids = next
     }
   }
+  // Bring detours with long return paths one row closer to their destinations.
+  rows.forEach((row, i) => {
+    if (i < 2) return
+    const above = rows[i-1]
+    for (const id of [...row]) {
+      const links = nodes.get(id)!.actions
+      if (!links.some(a => a.to && depth.get(a.to)! < i-1)) continue
+      const parent = above.findIndex(other => nodes.get(other)!.actions.some(a => a.to === id))
+      if (parent < 0 || above.length > row.length + 1) continue
+      above.splice(parent, 0, id)
+      row.splice(row.indexOf(id), 1)
+    }
+  })
+  rows.filter(row => row.length).forEach((row, y) => row.forEach((id, x) => {
+    const s = nodes.get(id)!
+    s.x = (x - (row.length - 1) / 2) * gapX
+    s.y = y * gapY
+  }))
 }
 
 export function spaceNear(story: Story, point: Point) {

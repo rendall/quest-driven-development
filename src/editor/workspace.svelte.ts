@@ -13,7 +13,7 @@ export class Workspace {
   private store = new LocalStore()
   projects = $state.raw<Project[]>([])
   active = $state('')
-  current = $derived(this.projects.find(p => p.id === this.active)!)
+  current = $derived(this.projects.find((p) => p.id === this.active)!)
   story = $derived(this.current.story)
   selected = $derived(findScene(this.story, this.current.selected))
   report = $derived(check(this.story))
@@ -47,13 +47,15 @@ export class Workspace {
       this.store.write({ active: this.active, projects: this.projects })
       this.error = ''
     } catch (e) {
-      this.error = e instanceof Error && !(e instanceof DOMException) ? e.message :
-        'Browser storage is full or unavailable. Download a backup before leaving.'
+      this.error =
+        e instanceof Error && !(e instanceof DOMException)
+          ? e.message
+          : 'Browser storage is full or unavailable. Download a backup before leaving.'
     }
   }
 
   private update(patch: Partial<Project>) {
-    this.projects = this.projects.map(p => p.id === this.active ? { ...p, ...patch } : p)
+    this.projects = this.projects.map((p) => (p.id === this.active ? { ...p, ...patch } : p))
     this.save()
   }
 
@@ -63,7 +65,7 @@ export class Workspace {
     this.past = []
     this.future = []
     this.active = p.id
-    this.projects = [{ ...p, deleted: false }, ...this.projects.filter(x => x.id !== p.id)]
+    this.projects = [{ ...p, deleted: false }, ...this.projects.filter((x) => x.id !== p.id)]
     this.save()
   }
 
@@ -72,9 +74,10 @@ export class Workspace {
   }
 
   remove(p: Project) {
-    this.projects = p.deleted ? this.projects.filter(x => x.id !== p.id)
-      : this.projects.map(x => x.id === p.id ? { ...x, deleted: true } : x)
-    if (p.id === this.active) this.open(this.projects.find(x => !x.deleted) ?? blank('Untitled quest'))
+    this.projects = p.deleted
+      ? this.projects.filter((x) => x.id !== p.id)
+      : this.projects.map((x) => (x.id === p.id ? { ...x, deleted: true } : x))
+    if (p.id === this.active) this.open(this.projects.find((x) => !x.deleted) ?? blank('Untitled quest'))
     else this.save()
   }
 
@@ -83,7 +86,9 @@ export class Workspace {
     return withView ? { story, selected, view } : { story, selected }
   }
 
-  endTyping() { this.group = '' }
+  endTyping() {
+    this.group = ''
+  }
 
   edit(change: (story: Story) => void, group = '', selected = this.selected.id, fit = false) {
     if (this.playing) return
@@ -111,43 +116,58 @@ export class Workspace {
     this.update({ selected: id })
   }
 
-  camera(view: View | null) { this.update({ view }) }
-  layout() { this.edit(arrange, '', this.selected.id, true) }
+  camera(view: View | null) {
+    this.update({ view })
+  }
+  layout() {
+    this.edit(arrange, '', this.selected.id, true)
+  }
 
   add(point?: Point, name?: string, link?: string) {
     const source = this.selected
     let n = this.story.scenes.length + 1
-    while (this.story.scenes.some(s => s.name === 'Scene ' + n)) n++
+    while (this.story.scenes.some((s) => s.name === 'Scene ' + n)) n++
     const loc = spaceNear(this.story, point ?? { x: source.x, y: source.y + gapY })
     const fresh = scene(name || 'Scene ' + n, loc)
-    this.edit(story => {
-      story.scenes.push(fresh)
-      if (link) {
-        const a = findScene(story, source.id).actions.find(a => a.id === link)!
-        a.to = fresh.id
-        a.missing = ''
-      }
-    }, '', link ? source.id : fresh.id)
+    this.edit(
+      (story) => {
+        story.scenes.push(fresh)
+        if (link) {
+          const a = findScene(story, source.id).actions.find((a) => a.id === link)!
+          a.to = fresh.id
+          a.missing = ''
+        }
+      },
+      '',
+      link ? source.id : fresh.id
+    )
   }
 
   move(id: string, p: Point, key = '') {
-    this.edit(story => {
-      const s = findScene(story, id)
-      s.x = p.x
-      s.y = p.y
-    }, key, id)
+    this.edit(
+      (story) => {
+        const s = findScene(story, id)
+        s.x = p.x
+        s.y = p.y
+      },
+      key,
+      id
+    )
   }
 
   connect(from: string, to: string | null) {
     const a = action(to)
-    this.edit(story => findScene(story, from).actions.push(a), '', from)
+    this.edit((story) => findScene(story, from).actions.push(a), '', from)
     return a.id
   }
 
   deleteCurrent() {
     const id = this.selected.id
-    const next = this.story.start === id ? this.story.scenes.find(s => s.id !== id)! : findScene(this.story, this.story.start)
-    this.edit(story => deleteScene(story, id), '', next.id)
+    const next =
+      this.story.start === id
+        ? this.story.scenes.find((s) => s.id !== id)!
+        : findScene(this.story, this.story.start)
+    this.edit((story) => deleteScene(story, id), '', next.id)
   }
 
   play(id = this.story.start) {

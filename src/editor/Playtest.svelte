@@ -12,13 +12,17 @@
 
 <article class="playtest" aria-label="Playtest">
   <div class="row play-tools">
-    <button disabled={w.path.length === 1} onclick={() => w.path = w.path.slice(0, -1)}><ArrowLeft/> Step back</button>
+    <button disabled={w.path.length === 1} onclick={() => (w.path = w.path.slice(0, -1))}>
+      <ArrowLeft /> Step back
+    </button>
     <div class="grow"></div>
-    <button onclick={() => w.play()}><RotateCcw/> Restart</button>
+    <button onclick={() => w.play()}><RotateCcw /> Restart</button>
   </div>
   <div class="reading" bind:this={article}>
-    <div class="row"><span class="eyebrow">Step {w.path.length}</span><div class="grow"></div>
-      <button class="link" onclick={edit}><PenLine size={16}/>Edit scene</button>
+    <div class="row">
+      <span class="eyebrow">Step {w.path.length}</span>
+      <div class="grow"></div>
+      <button class="link" onclick={edit}><PenLine size={16} />Edit scene</button>
     </div>
     <div aria-live="polite">
       <h1>{nameOf(s)}</h1>
@@ -28,18 +32,31 @@
     {#each s.actions as a, i}
       <button class="choice" disabled={!a.to} onclick={() => w.choose(i)}>
         <span class="ordinal">{i + 1}</span>
-        <span>{a.label || 'Unnamed action'}{!a.to ? ' · Missing destination' : ''}</span>
-        <ArrowRight/>
+        <span>
+          {a.label || 'Unnamed action'}
+          {#if !a.to}
+            · Missing destination
+          {:else if s.actions.some((other) => other !== a && other.label === a.label)}
+            <small>To {nameOf(findScene(w.story, a.to))}</small>
+          {/if}
+        </span>
+        <ArrowRight />
       </button>
     {:else}
-      <div class="ending"><CircleStop size={20}/> End of this path</div>
+      <div class="ending"><CircleStop size={20} /> End of this path</div>
     {/each}
-    <hr/>
-    <div class="row"><Route/><h3>Path taken</h3></div>
+    <hr />
+    <div class="row">
+      <Route />
+      <h3>Path taken</h3>
+    </div>
     <ol class="path">
       {#each w.path as step, i}
-        <li class={{current:i === w.path.length - 1}}>
-          <div class="ordinal">{i + 1}</div><div>{#if i}<small>{step.via || 'Unnamed action'}</small>{/if}{nameOf(findScene(w.story, step.id))}</div>
+        <li class={{ current: i === w.path.length - 1 }}>
+          <div class="ordinal">{i + 1}</div>
+          <div>
+            {#if i}<small>{step.via || 'Unnamed action'}</small>{/if}{nameOf(findScene(w.story, step.id))}
+          </div>
         </li>
       {/each}
     </ol>

@@ -26,11 +26,22 @@ export type Project = {
 export const uid = () => crypto.randomUUID()
 export const titleOf = (s: Story) => s.title.trim() || 'Untitled quest'
 export const nameOf = (s: Scene) => s.name.trim() || 'Unnamed scene'
-export const findScene = (story: Story, id: string) => story.scenes.find(s => s.id === id)!
-export const action = (to: string | null, label = '', missing = ''): Action =>
-  ({ id: uid(), label, to, missing })
+export const findScene = (story: Story, id: string) => story.scenes.find((s) => s.id === id)!
+export const action = (to: string | null, label = '', missing = ''): Action => ({
+  id: uid(),
+  label,
+  to,
+  missing,
+})
 export const scene = (name: string, p: Point): Scene => ({
-  id: uid(), name, summary: '', description: '', actions: [], explicit: false, x: p.x, y: p.y
+  id: uid(),
+  name,
+  summary: '',
+  description: '',
+  actions: [],
+  explicit: false,
+  x: p.x,
+  y: p.y,
 })
 export function project(story: Story): Project {
   return { id: uid(), story, selected: story.start, view: null, deleted: false }
@@ -41,14 +52,15 @@ export function blank(title: string): Project {
 }
 
 export function incoming(story: Story, target: string) {
-  return story.scenes.flatMap(source => source.actions
-    .filter(a => a.to === target).map(action => ({ source, action })))
+  return story.scenes.flatMap((source) =>
+    source.actions.filter((a) => a.to === target).map((action) => ({ source, action }))
+  )
 }
 
 export function deleteScene(story: Story, id: string) {
   if (story.scenes.length === 1) return
-  story.scenes = story.scenes.filter(s => s.id !== id)
-  for (const s of story.scenes) s.actions = s.actions.filter(a => a.to !== id)
+  story.scenes = story.scenes.filter((s) => s.id !== id)
+  for (const s of story.scenes) s.actions = s.actions.filter((a) => a.to !== id)
   if (story.start === id) story.start = story.scenes[0].id
 }
 
@@ -96,14 +108,25 @@ export function check(story: Story) {
     }
   }
   const reachable = visit([story.start], forward)
-  const canEnd = visit(endings.map(s => s.id), back)
+  const canEnd = visit(
+    endings.map((s) => s.id),
+    back
+  )
   for (const s of story.scenes) {
     if (!reachable.has(s.id))
-      issues.push({ scene: s.id, kind: 'unreachable', level: 'warning',
-        message: 'Unreachable from the start. Add a path here if this scene belongs in the story.' })
+      issues.push({
+        scene: s.id,
+        kind: 'unreachable',
+        level: 'warning',
+        message: 'Unreachable from the start. Add a path here if this scene belongs in the story.',
+      })
     else if (!canEnd.has(s.id))
-      issues.push({ scene: s.id, kind: 'trapped', level: 'warning',
-        message: 'No path to an ending. Add a way out if this is unintentional.' })
+      issues.push({
+        scene: s.id,
+        kind: 'trapped',
+        level: 'warning',
+        message: 'No path to an ending. Add a way out if this is unintentional.',
+      })
   }
   return { issues, reachable, endings, actions: story.scenes.reduce((n, s) => n + s.actions.length, 0) }
 }

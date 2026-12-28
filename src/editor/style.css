@@ -20,7 +20,7 @@
   --violet: #5536c3;
   --light: #f0edff;
   --hover: #f4f5f9;
-  --green: #118168;
+  --green: #097158;
   --serif: Lora, Georgia, serif;
   --side: clamp(212px,17vw,265px);
   --writing: clamp(345px,27vw,465px);
@@ -258,3 +258,16 @@ dialog .search { height: 42px }
   .top .grow { display: none }
   .top .project-name { max-width: none; justify-content: flex-start }
 }
+.wide-toggle { width: 23px; height: 23px; margin-right: -4px }
+.choice small { display: block; color: var(--muted); font-weight: 450; margin-top: 2px }
+@media (min-width: 941px) {
+  .app:not(.full) main:has(.wide) { grid-template-columns: minmax(0,1fr) min(50vw,760px) }
+  main:has(.wide) .sidebar { display: none }
+  .wide #prose { min-height: 36vh; font-size: 18px; padding: 18px }
+}
+@media (max-width: 940px) {
+  .wide-toggle { display: none }
+}
+
+.mobile-save { display: none }
+@media (max-width: 940px) { .mobile-save { display: inline } }

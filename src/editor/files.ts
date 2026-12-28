@@ -36,9 +36,14 @@ function readStory(data: unknown, native: boolean): Story {
     byName.set(name, byName.has(name) || !name.trim() ? null : id)
     if (native) requireValue(typeof s.explicit === 'boolean', 'transition flag')
     return {
-      id, name, summary: text(s.summary, 'summary'), description: text(s.description, 'scene text'),
-      x: native ? coordinate(s.x) : 0, y: native ? coordinate(s.y) : 0,
-      explicit: native ? !!s.explicit : s.transitions !== undefined, actions: []
+      id,
+      name,
+      summary: text(s.summary, 'summary'),
+      description: text(s.description, 'scene text'),
+      x: native ? coordinate(s.x) : 0,
+      y: native ? coordinate(s.y) : 0,
+      explicit: native ? !!s.explicit : s.transitions !== undefined,
+      actions: [],
     }
   })
   for (const [i, raw] of data.states.entries()) {
@@ -49,8 +54,12 @@ function readStory(data: unknown, native: boolean): Story {
       if (native) {
         object(a)
         requireValue(a.to === null || (typeof a.to === 'string' && ids.has(a.to)), 'backup destination')
-        return { id: unique(a.id, actionIds), label: text(a.label, 'action name'),
-          to: a.to, missing: text(a.missing, 'unresolved destination') }
+        return {
+          id: unique(a.id, actionIds),
+          label: text(a.label, 'action name'),
+          to: a.to,
+          missing: text(a.missing, 'unresolved destination'),
+        }
       }
       requireValue(Array.isArray(a) && a.length === 2, 'action pair')
       const target = text(a[1], 'destination')
@@ -60,7 +69,12 @@ function readStory(data: unknown, native: boolean): Story {
   }
   const start = native ? text(data.start, 'start') : scenes[0].id
   requireValue(ids.has(start), 'starting scene')
-  const result = { title: text(data.title, 'title'), description: text(data.description, 'description'), scenes, start }
+  const result = {
+    title: text(data.title, 'title'),
+    description: text(data.description, 'description'),
+    scenes,
+    start,
+  }
   if (!native) arrange(result)
   return result
 }
@@ -77,7 +91,10 @@ export function readProject(value: unknown): Project {
   object(raw)
   const p = project(readStory({ ...raw, states: raw.scenes }, true))
   const selected = text(value.selected, 'selection')
-  requireValue(p.story.scenes.some(s => s.id === selected), 'selected scene')
+  requireValue(
+    p.story.scenes.some((s) => s.id === selected),
+    'selected scene'
+  )
   p.selected = selected
   if (value.view !== null) {
     object(value.view)
@@ -91,28 +108,42 @@ export function readProject(value: unknown): Project {
 
 export function legacy(story: Story) {
   const { scenes, start, title, description } = story
-  const byId = new Map(scenes.map(s => [s.id, s.name]))
-  const ordered = [scenes.find(s => s.id === start)!, ...scenes.filter(s => s.id !== start)]
-  return { title, description, states: ordered.map(s => {
-    const fields = { id: s.id, name: s.name, summary: s.summary, description: s.description }
-    if (!s.actions.length && !s.explicit) return fields
-    return { ...fields, transitions: s.actions.map(a => [a.label, a.to ? byId.get(a.to)! : a.missing]) }
-  }) }
+  const byId = new Map(scenes.map((s) => [s.id, s.name]))
+  const ordered = [scenes.find((s) => s.id === start)!, ...scenes.filter((s) => s.id !== start)]
+  return {
+    title,
+    description,
+    states: ordered.map((s) => {
+      const fields = { id: s.id, name: s.name, summary: s.summary, description: s.description }
+      if (!s.actions.length && !s.explicit) return fields
+      return { ...fields, transitions: s.actions.map((a) => [a.label, a.to ? byId.get(a.to)! : a.missing]) }
+    }),
+  }
 }
 
 export function machine(story: Story) {
-  if (check(story).issues.some(i => i.level === 'error'))
+  if (check(story).issues.some((i) => i.level === 'error'))
     throw new Error('Fix the errors in Story checks before exporting a machine.')
   const keys = new Map(story.scenes.map((s, i) => [s.id, 's' + i]))
-  const states = Object.fromEntries(story.scenes.map(s => {
-    const actions = s.actions.map((a, i) => ({
-      id: a.id, event: 'CHOOSE_' + keys.get(s.id) + '_' + i, label: a.label, target: keys.get(a.to!)!
-    }))
-    const meta = { id: s.id, name: s.name, summary: s.summary, description: s.description, actions }
-    const routing = actions.length
-      ? { on: Object.fromEntries(actions.map(a => [a.event, a.target])) }
-      : { type: 'final' }
-    return [keys.get(s.id), { meta, ...routing }]
-  }))
-  return { id: 'quest', initial: keys.get(story.start)!, meta: { title: story.title, description: story.description }, states }
+  const states = Object.fromEntries(
+    story.scenes.map((s) => {
+      const actions = s.actions.map((a, i) => ({
+        id: a.id,
+        event: 'CHOOSE_' + keys.get(s.id) + '_' + i,
+        label: a.label,
+        target: keys.get(a.to!)!,
+      }))
+      const meta = { id: s.id, name: s.name, summary: s.summary, description: s.description, actions }
+      const routing = actions.length
+        ? { on: Object.fromEntries(actions.map((a) => [a.event, a.target])) }
+        : { type: 'final' }
+      return [keys.get(s.id), { meta, ...routing }]
+    })
+  )
+  return {
+    id: 'quest',
+    initial: keys.get(story.start)!,
+    meta: { title: story.title, description: story.description },
+    states,
+  }
 }

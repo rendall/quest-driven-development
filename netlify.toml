@@ -1,0 +1,9 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  # Override the GitHub Pages base path only for Netlify.
+  command = "npx vite build --base=/ && node scripts/offline.mjs"
+  publish = "dist/tools"
+
+[build.environment]
+  NODE_VERSION = "24"

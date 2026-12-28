@@ -1,0 +1,280 @@
+{
+  "id": "quest",
+  "initial": "s0",
+  "meta": {
+    "title": "The Quest for That Thing",
+    "description": "PC must do something or nothing about that thing."
+  },
+  "states": {
+    "s0": {
+      "meta": {
+        "id": "8e446b56-ed30-498b-b720-754e01d24d53",
+        "name": "started",
+        "summary": "PC learns about the thing and starts the quest",
+        "description": "Learning about the thing is arguably the hardest part.",
+        "actions": [
+          {
+            "id": "b502aadc-2ab0-442e-97f8-b6aa29dbd39e",
+            "event": "CHOOSE_s0_0",
+            "label": "read about thing",
+            "target": "s1"
+          },
+          {
+            "id": "b6eace47-111b-41ff-afce-2f19e7b68876",
+            "event": "CHOOSE_s0_1",
+            "label": "search for the thing",
+            "target": "s2"
+          }
+        ]
+      },
+      "on": {
+        "CHOOSE_s0_0": "s1",
+        "CHOOSE_s0_1": "s2"
+      }
+    },
+    "s1": {
+      "meta": {
+        "id": "e0be738b-e94a-4912-b976-f0ca7b850b35",
+        "name": "read",
+        "summary": "PC reads about the thing",
+        "description": "There is a book all about the thing. The PC picks up that book and reads it.",
+        "actions": [
+          {
+            "id": "d1710034-5a14-4493-8497-4ea7864822f7",
+            "event": "CHOOSE_s1_0",
+            "label": "search for the thing",
+            "target": "s2"
+          },
+          {
+            "id": "d628a1d0-e0fa-45f3-90e8-d8611b98235d",
+            "event": "CHOOSE_s1_1",
+            "label": "give up",
+            "target": "s9"
+          }
+        ]
+      },
+      "on": {
+        "CHOOSE_s1_0": "s2",
+        "CHOOSE_s1_1": "s9"
+      }
+    },
+    "s2": {
+      "meta": {
+        "id": "2177632e-7dbc-4d3f-8656-ba312ea38787",
+        "name": "searched",
+        "summary": "PC searches for the thing",
+        "description": "The search is hard, but the thing must be searched for.",
+        "actions": [
+          {
+            "id": "0cf3c076-009b-416b-bfd7-8d81814d027e",
+            "event": "CHOOSE_s2_0",
+            "label": "continue search",
+            "target": "s2"
+          },
+          {
+            "id": "dab2a883-d95d-45e9-b92b-250908dce148",
+            "event": "CHOOSE_s2_1",
+            "label": "find the thing",
+            "target": "s3"
+          },
+          {
+            "id": "10abb943-19cb-467e-b535-7ade187ebb13",
+            "event": "CHOOSE_s2_2",
+            "label": "give up",
+            "target": "s9"
+          }
+        ]
+      },
+      "on": {
+        "CHOOSE_s2_0": "s2",
+        "CHOOSE_s2_1": "s3",
+        "CHOOSE_s2_2": "s9"
+      }
+    },
+    "s3": {
+      "meta": {
+        "id": "8961f6eb-2dfe-4d3a-9ec8-7b33dc92c842",
+        "name": "found",
+        "summary": "PC finds the thing",
+        "description": "After a long search with many travails, PC finds the thing!",
+        "actions": [
+          {
+            "id": "6d5be32c-2ee9-4b6e-b77c-4e10dd3e7e96",
+            "event": "CHOOSE_s3_0",
+            "label": "lose the thing",
+            "target": "s4"
+          },
+          {
+            "id": "3130fe8d-5da3-45a0-a99e-a32945a43c43",
+            "event": "CHOOSE_s3_1",
+            "label": "sell the thing",
+            "target": "s5"
+          },
+          {
+            "id": "182b7d2d-0e94-4ea2-9236-fda414d4943c",
+            "event": "CHOOSE_s3_2",
+            "label": "keep the thing",
+            "target": "s6"
+          },
+          {
+            "id": "be014f19-7d51-48d3-8282-63c3146ab4b8",
+            "event": "CHOOSE_s3_3",
+            "label": "give up",
+            "target": "s9"
+          }
+        ]
+      },
+      "on": {
+        "CHOOSE_s3_0": "s4",
+        "CHOOSE_s3_1": "s5",
+        "CHOOSE_s3_2": "s6",
+        "CHOOSE_s3_3": "s9"
+      }
+    },
+    "s4": {
+      "meta": {
+        "id": "df520e83-5bd4-47bf-9958-9d6691b10e40",
+        "name": "lost",
+        "summary": "PC loses the thing",
+        "description": "That thing which is found can be lost again.",
+        "actions": [
+          {
+            "id": "d337b531-185d-4a61-b94b-f33a93f47e88",
+            "event": "CHOOSE_s4_0",
+            "label": "search again",
+            "target": "s2"
+          },
+          {
+            "id": "26d87e80-edda-464e-9c07-c270cb3bb48d",
+            "event": "CHOOSE_s4_1",
+            "label": "give up",
+            "target": "s9"
+          }
+        ]
+      },
+      "on": {
+        "CHOOSE_s4_0": "s2",
+        "CHOOSE_s4_1": "s9"
+      }
+    },
+    "s5": {
+      "meta": {
+        "id": "b2a218fd-5201-406c-ae00-a7b585b224f0",
+        "name": "sold",
+        "summary": "PC sells the thing",
+        "description": "The thing is valuable, and is sold for a lot of money.",
+        "actions": [
+          {
+            "id": "01a5f99a-c58f-4e3e-a5e5-054befc5d5b1",
+            "event": "CHOOSE_s5_0",
+            "label": "buy the thing back",
+            "target": "s7"
+          },
+          {
+            "id": "7b155049-d2d8-4fea-8cf3-f26e5ed76552",
+            "event": "CHOOSE_s5_1",
+            "label": "end",
+            "target": "s8"
+          }
+        ]
+      },
+      "on": {
+        "CHOOSE_s5_0": "s7",
+        "CHOOSE_s5_1": "s8"
+      }
+    },
+    "s6": {
+      "meta": {
+        "id": "2fce52c9-3903-4b6d-940f-62fae6816a51",
+        "name": "kept",
+        "summary": "PC keeps the thing",
+        "description": "PC decides that the thing is more valuable than mere money.",
+        "actions": [
+          {
+            "id": "db700851-8985-4e27-80c3-c801b44ad0ff",
+            "event": "CHOOSE_s6_0",
+            "label": "sell the thing after all",
+            "target": "s5"
+          },
+          {
+            "id": "ab9fce37-c046-4065-acc8-f7149cd72a8c",
+            "event": "CHOOSE_s6_1",
+            "label": "end",
+            "target": "s8"
+          },
+          {
+            "id": "14628b30-d50a-451f-874b-90b31cc813f2",
+            "event": "CHOOSE_s6_2",
+            "label": "lose the thing",
+            "target": "s4"
+          }
+        ]
+      },
+      "on": {
+        "CHOOSE_s6_0": "s5",
+        "CHOOSE_s6_1": "s8",
+        "CHOOSE_s6_2": "s4"
+      }
+    },
+    "s7": {
+      "meta": {
+        "id": "37da5d05-b5cc-419f-aa0c-afb80c0725e2",
+        "name": "bought",
+        "summary": "PC buys that thing",
+        "description": "Having sold it, the PC wants it back after all.",
+        "actions": [
+          {
+            "id": "76466228-14b9-4be5-86b8-b9a8059d51b4",
+            "event": "CHOOSE_s7_0",
+            "label": "sell the thing yet again",
+            "target": "s5"
+          },
+          {
+            "id": "72c56cd3-1575-464c-9460-19b889e11578",
+            "event": "CHOOSE_s7_1",
+            "label": "lose the thing",
+            "target": "s4"
+          },
+          {
+            "id": "d55a1d21-767a-4d0d-9213-f0811c604bef",
+            "event": "CHOOSE_s7_2",
+            "label": "keep the thing",
+            "target": "s6"
+          },
+          {
+            "id": "c0f3904c-9403-4f78-b8ef-acf112373f68",
+            "event": "CHOOSE_s7_3",
+            "label": "end",
+            "target": "s8"
+          }
+        ]
+      },
+      "on": {
+        "CHOOSE_s7_0": "s5",
+        "CHOOSE_s7_1": "s4",
+        "CHOOSE_s7_2": "s6",
+        "CHOOSE_s7_3": "s8"
+      }
+    },
+    "s8": {
+      "meta": {
+        "id": "7f4c6fb6-674a-4fc5-99cc-fc57f64ed9d0",
+        "name": "ended",
+        "summary": "PC ends the quest successfully",
+        "description": "The thing has been found and dealt with.",
+        "actions": []
+      },
+      "type": "final"
+    },
+    "s9": {
+      "meta": {
+        "id": "5268373e-1d3b-42a9-af35-f2f45e3c9a7f",
+        "name": "gave-up",
+        "summary": "PC gives up",
+        "description": "As valuable as the thing might be, it is just not worth it.",
+        "actions": []
+      },
+      "type": "final"
+    }
+  }
+}

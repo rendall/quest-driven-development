@@ -1,9 +1,16 @@
 {
-  "extends": "@tsconfig/svelte/tsconfig.json",
-  "include": ["./src/docs/"],
   "compilerOptions": {
-    "moduleResolution": "node",
-    "lib": ["DOM", "ES6"],
-    "types": ["node", "svelte"]
-  }
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "strict": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["vite/client"]
+  },
+  "include": ["src/editor", "vite.config.ts"]
 }
